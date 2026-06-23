@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>AESPA LEMONADE CHALLENGE</title>
+    <style>
+        body {
+            background-color: #FFF9A6; /* 淺檸檬黃 */
+            color: #111111; 
+            font-family: 'Arial Black', Gadget, sans-serif;
+            text-align: center;
+            margin: 0;
+            overflow-x: hidden; /* 防止橫向滾動條 */
+            /* 椰子樹背景襯底 */
+            background-image: 
+                linear-gradient(rgba(255,249,166,0.3), rgba(255,249,166,0.5)),
+                url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZD0iTTUwIDEwIEM2MCAxMCA3MCAyMCA3MCAzMCBDNzAgNDAgNjAgTTAgPTAgNTAgQzQwIDUwIDMwIDQwIDMwIDMwIEMzMCAyMCA0MCAxMCA1MCAxMCIgZmlsbD0iIzMzMzMzMyIvPjxwYXRoIGQ9Ik01MCAxMCBDNDAgMTAgMzAgMjAgMzAgMzAgQzMwIDQwIDQwIDUwIDUwIDUwIEM2MCAsMCA3MCA0MCA3MCAzMCBDNzAgMjAgNjAgMTAgNTAgMTAiIGZpbGw9IiMzMzMzMzMiLz48ZyBmaWxsPSIjRkZEMzAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjMwIiByPSI1Ii8+PGNpcmNsZSBjeD0iNSA0IiBjeD0iMzAiIHI9IjIiIGZpbGw9IiNGRkZGRkYiLz48L2c+PC9zdmcyPg=='); 
+            background-repeat: repeat;
+            background-size: 150px;
+        }
+
+        h1 {
+            color: #000000; /* 改為俐落的黑色 */
+            font-size: 3.5em;
+            text-shadow: 3px 3px 0px #FFD300; /* 黃色陰影 */
+            margin-top: 20px;
+            letter-spacing: 2px;
+        }
+
+        p {
+            color: #222;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        #game-container {
+            position: relative;
+            width: 600px;
+            height: 400px;
+            margin: 20px auto;
+            background-color: #111; /* 黑色舞台，呼應 aespa 的酷帥概念 */
+            border: 8px solid #000000; 
+            border-radius: 20px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* 玩家角色（圖片顯示） */
+        #player {
+            position: absolute;
+            bottom: 20px;
+            left: 260px; 
+            width: 95px;  
+            height: 95px;
+            transition: left 0.08s ease; /* 稍微縮短過渡，讓 Makey Makey 移動更跟腳 */
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        /* 檸檬 (接住) */
+        .lemon {
+            position: absolute;
+            top: -60px;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            font-size: 42px;
+            text-align: center;
+        }
+
+        /* 炸彈 (避開) */
+        .bomb {
+            position: absolute;
+            top: -60px;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            font-size: 42px;
+            text-align: center;
+        }
+
+        #ui-bar {
+            width: 600px;
+            margin: 10px auto;
+            display: flex;
+            justify-content: space-around;
+            color: #000;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        #score-display {
+            color: #E6B800;
+            font-size: 28px;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        #lives-display {
+            font-size: 24px;
+        }
+
+        /* 底部裝飾圖片（aespa Lemonade 圖） */
+        #promo-logo {
+            display: block;
+            width: 450px;
+            height: auto;
+            margin: 20px auto 40px auto;
+            border-radius: 10px;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+            border: 4px solid #000;
+        }
+
+        /* 新增：遊戲結束畫面樣式 */
+        #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); /* 半透明黑底 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none; /* 預設隱藏 */
+        }
+
+        #game-over-screen h2 {
+            color: #FF4A4A; /* 警告感的紅色 */
+            font-size: 3.5em;
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        #game-over-screen p {
+            color: #FFF;
+            font-size: 1.5em;
+            margin: 0 0 20px 0;
+        }
+
+        #restart-btn {
+            background-color: #FFD300;
+            color: #000;
+            border: 3px solid #000;
+            padding: 10px 25px;
+            font-size: 1.2em;
+            font-family: 'Arial Black', Gadget, sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 4px 0px #B39400;
+            transition: all 0.1s ease;
+        }
+
+        #restart-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0px #B39400;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>🍋 AESPA LEMONADE CHALLENGE</h1>
+    <p>踏下左、中、右踏板接住 🍋 閃避 💣！每 150 分進化一位成員！</p>
+    
+    <div id="ui-bar">
+        <div>SCORE: <span id="score-display">0</span></div>
+        <div id="lives-display"></div>
+    </div>
+
+    <div id="game-container">
+        <div id="player"></div>
+        
+        <div id="game-over-screen" id="game-over-screen">
+            <h2>YOU LOSE</h2>
+            <p>FINAL SCORE: <span id="final-score">0</span></p>
+            <button id="restart-btn" onclick="resetGame()">RESTART</button>
+        </div>
+    </div>
+
+    <img id="promo-logo" src="logo.png" alt="aespa Lemonade Logo">
+
+    <script>
+        const player = document.getElementById('player');
+        const container = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const livesDisplay = document.getElementById('lives-display');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const finalScoreDisplay = document.getElementById('final-score');
+        
+        const lanes = [52, 252, 452]; 
+        let score = 0;
+        let lives = 3;
+        let isGameOver = false;
+
+        // 速度調整（加速體感）
+        let baseSpeed = 6.5; 
+        let totalItemsSpawned = 0;
+        let speedIncreaseInterval = 4; 
+        let speedIncrement = 0.6; 
+
+        // 成員迷因圖陣列 (p1 ~ p7)
+        const characterImages = [
+            'p1.png', // 0~140分
+            'p2.png', // 150~290分
+            'p3.png', // 300~440分
+            'p4.png', // 450~590分
+            'p5.png', // 600~740分
+            'p6.png', // 750~890分
+            'p7.png'  // 900分以上
+        ];
+
+        // 每 150 分換一次造型
+        function updateCharacter() {
+            let charIndex = Math.floor(score / 150);
+            if (charIndex >= characterImages.length) {
+                charIndex = characterImages.length - 1; 
+            }
+            player.style.backgroundImage = `url('${characterImages[charIndex]}')`;
+        }
+
+        function updateLivesDisplay() {
+            livesDisplay.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.textContent = i < lives ? '💛' : '🤍';
+                livesDisplay.appendChild(heart);
+            }
+        }
+
+        // 初始化
+        updateLivesDisplay();
+        updateCharacter();
+
+        let currentLane = 1;
+        function updatePlayerPosition() {
+            if (!isGameOver) {
+                player.style.left = lanes[currentLane] + 'px';
+            }
+        }
+        updatePlayerPosition();
+
+        // 鍵盤與 Makey Makey 監聽
+        window.addEventListener('keydown', (e) => {
+            if (isGameOver) return;
+            if (e.key === 'ArrowLeft') {
+                if (currentLane > 0) currentLane--;
+                updatePlayerPosition();
+            } else if (e.key === 'ArrowRight') {
+                if (currentLane < 2) currentLane++;
+                updatePlayerPosition();
+            }
+        });
+
+        // 觸發遊戲結束：顯示方框內的結束畫面
+        function gameOver() {
+            isGameOver = true;
+            
+            // 顯示最終分數並秀出結束畫面
+            finalScoreDisplay.textContent = score;
+            gameOverScreen.style.display = 'flex'; 
+
+            // 清除畫面上所有的水果與炸彈
+            const items = document.querySelectorAll('.lemon, .bomb');
+            items.forEach(item => item.remove());
+        }
+
+        // 點擊重來按鈕時觸發：重置所有遊戲數據
+        function resetGame() {
+            score = 0;
+            lives = 3;
+            baseSpeed = 6.5; 
+            totalItemsSpawned = 0;
+            currentLane = 1;
+            
+            scoreDisplay.textContent = score;
+            updateLivesDisplay();
+            updateCharacter(); 
+            updatePlayerPosition();
+            
+            // 隱藏結束畫面，重啟遊戲
+            gameOverScreen.style.style.display = 'none';
+            isGameOver = false;
+        }
+
+        function spawnItem() {
+            if (isGameOver) return;
+
+            totalItemsSpawned++;
+            if (totalItemsSpawned % speedIncreaseInterval === 0) {
+                baseSpeed += speedIncrement;
+            }
+
+            const isBomb = Math.random() < 0.22; 
+            const item = document.createElement('div');
+            item.classList.add(isBomb ? 'bomb' : 'lemon');
+            item.textContent = isBomb ? '💣' : '🍋';
+
+            const randomLane = Math.floor(Math.random() * 3);
+            item.style.left = (lanes[randomLane] + 18) + 'px'; 
+            container.appendChild(item);
+
+            let topPos = -60;
+            const fallInterval = setInterval(() => {
+                if (isGameOver) {
+                    clearInterval(fallInterval);
+                    return;
+                }
+
+                topPos += baseSpeed;
+                item.style.top = topPos + 'px';
+
+                // 碰撞判定
+                if (topPos > 285 && topPos < 380 && randomLane === currentLane) {
+                    if (!isBomb) {
+                        score += 10;
+                        scoreDisplay.textContent = score;
+                        updateCharacter(); 
+                        item.remove();
+                        clearInterval(fallInterval);
+                    } else {
+                        gameOver();
+                        item.remove();
+                        clearInterval(fallInterval);
+                    }
+                }
+
+                if (topPos > 400) {
+                    if (!isBomb) {
+                        lives--;
+                        updateLivesDisplay();
+                        if (lives <= 0) {
+                            gameOver();
+                        }
+                    }
+                    item.remove();
+                    clearInterval(fallInterval);
+                }
+            }, 20);
+        }
+
+        // 每 1.8 秒落下一項物品
+        setInterval(spawnItem, 1800);
+    </script>
+</body>
+</html>
